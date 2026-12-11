@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>原神 ワープポイント抽選｜全地域統合版 v1.1.0</title>
+    <title>原神 ワープポイント抽選｜全地域統合版 v1.1.1</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
       @font-face {
@@ -451,7 +451,7 @@
       </div>
       <h1>TEYVAT WAYPOINT LOTTERY</h1>
       <p class="intro">テイワット全域のワープポイントから、ランダムに一箇所を抽選します。</p>
-      <p>全地域統合版 v1.1.0｜987箇所</p>
+      <p>全地域統合版 v1.1.1｜987箇所</p>
       <div id="homeControls">
         <button id="start" disabled>抽選開始</button>
         <button id="toggleCountries" aria-expanded="false">国・地域を指定する</button>
@@ -459,7 +459,7 @@
       <div id="map" hidden>
       </div>
       <div id="result" aria-live="polite" hidden>
-        <strong>旅人、行ってらっしゃい！</strong>
+        <strong id="travelMessage">旅人、行ってらっしゃい！</strong>
         <span id="resultDetail"></span>
         <small id="areaNote">地名は座標範囲からの推定です。</small>
       </div>
@@ -6620,7 +6620,10 @@
           } }
           map.on('moveend zoomend', refreshNearby);
           function draw() { const s = selected(), pool = poolFor(s); if (!pool.length)
-              return; const p = pool[Math.floor(Math.random() * pool.length)]; layer.clearLayers(); contextLayer.clearLayers(); current = null; switchMap(p.mapId); current = p; map.getContainer().classList.toggle('underground-active', !!p.overlay?.url); const pos = xy(p.x, p.y); map.setView(pos, -1, { animate: false }); const floorLabel = (p.kind === 'air' ? '空中階層：' : '地下・特殊階層：') + (p.floor || '名称なし'); $('floorStatus').textContent = p.overlay?.url ? floorLabel + '（読み込み中）' : p.group ? '特殊階層：対応画像なし' : '通常マップ'; if (p.overlay?.url) {
+              return; const p = pool[Math.floor(Math.random() * pool.length)];
+              const repeated = current !== null && current.mapId === p.mapId && current.id === p.id;
+              $('travelMessage').textContent = repeated ? '……おかえりなさい、旅人' : '旅人、行ってらっしゃい！';
+              layer.clearLayers(); contextLayer.clearLayers(); current = null; switchMap(p.mapId); current = p; map.getContainer().classList.toggle('underground-active', !!p.overlay?.url); const pos = xy(p.x, p.y); map.setView(pos, -1, { animate: false }); const floorLabel = (p.kind === 'air' ? '空中階層：' : '地下・特殊階層：') + (p.floor || '名称なし'); $('floorStatus').textContent = p.overlay?.url ? floorLabel + '（読み込み中）' : p.group ? '特殊階層：対応画像なし' : '通常マップ'; if (p.overlay?.url) {
               const o = p.overlay;
               const im = imageAt(o.url, xy(o.l_x, o.l_y), xy(o.r_x, o.r_y), { zIndex: 10 });
               im.on('load', () => { if (current === p)
