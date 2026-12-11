@@ -6582,11 +6582,9 @@
               map.setMaxZoom(config.max_zoom);
               const [w, h] = config.total_size;
               map.setMaxBounds(null);
-              status.textContent = '地図画像：読み込み中';
+              status.textContent = '';
               if (config.image) {
                   baseLayer = imageAt(config.image, [0, 0], [h, w], { pane: 'baseimage', attribution: 'HoYoLAB' });
-                  baseLayer.on('load', () => { if (activeMap === id)
-                      status.textContent = '地図画像：読み込み成功'; });
                   baseLayer.on('error', () => { if (activeMap === id)
                       status.textContent = '地図画像：読み込み失敗'; });
               }
@@ -6595,7 +6593,7 @@
                   const url = 'https://act-webstatic.hoyoverse.com/map_manage/map/' + id + '/' + config.map_version + '/';
                   tile.getTileUrl = c => url + c.x + '_' + c.y + '_N' + (-c.z) + '.webp';
                   let ok = 0, fail = 0;
-                  const report = () => { if (activeMap === id)
+                  const report = () => { if (activeMap === id && fail)
                       status.textContent = '地図画像：成功 ' + ok + ' / 失敗 ' + fail; };
                   tile.on('tileload', () => { ok++; report(); });
                   tile.on('tileerror', () => { fail++; report(); });
@@ -6620,7 +6618,7 @@
           } }
           map.on('moveend zoomend', refreshNearby);
           function draw() { const s = selected(), pool = poolFor(s); if (!pool.length)
-              return; const p = pool[Math.floor(Math.random() * pool.length)]; layer.clearLayers(); contextLayer.clearLayers(); current = null; switchMap(p.mapId); current = p; map.getContainer().classList.toggle('underground-active', !!p.overlay?.url); const pos = xy(p.x, p.y); map.setView(pos, -1, { animate: false }); const floorLabel = (p.kind === 'air' ? '空中階層：' : '地下・特殊階層：') + (p.floor || '名称なし'); $('floorStatus').textContent = p.overlay?.url ? floorLabel + '（読み込み中）' : p.group ? '特殊階層：対応画像なし' : '通常マップ'; if (p.overlay?.url) {
+              return; const rest = pool.filter(q => q !== current), from = rest.length ? rest : pool, p = from[Math.floor(Math.random() * from.length)]; layer.clearLayers(); contextLayer.clearLayers(); current = null; switchMap(p.mapId); current = p; map.getContainer().classList.toggle('underground-active', !!p.overlay?.url); const pos = xy(p.x, p.y); map.setView(pos, -1, { animate: false }); const floorLabel = (p.kind === 'air' ? '空中階層：' : '地下・特殊階層：') + (p.floor || '名称なし'); $('floorStatus').textContent = p.overlay?.url ? floorLabel + '（読み込み中）' : p.group ? '特殊階層：対応画像なし' : '通常マップ'; if (p.overlay?.url) {
               const o = p.overlay;
               const im = imageAt(o.url, xy(o.l_x, o.l_y), xy(o.r_x, o.r_y), { zIndex: 10 });
               im.on('load', () => { if (current === p)
