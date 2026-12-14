@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>原神 ワープポイント抽選｜全地域統合版 v1.1.1</title>
+    <title>原神 ワープポイント抽選｜v1.1.2</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
       @font-face {
@@ -451,7 +451,8 @@
       </div>
       <h1>TEYVAT WAYPOINT LOTTERY</h1>
       <p class="intro">テイワット全域のワープポイントから、ランダムに一箇所を抽選します。</p>
-      <p>全地域統合版 v1.1.1｜987箇所</p>
+      <p style="margin:8px 0 4px">v1.1.2 ｜ <a href="changelog.html" style="font-weight:bold;text-decoration:underline">更新履歴</a></p>
+      <p style="margin:0 0 12px;font-size:13px;color:#626a76">最終更新：2026.12.15</p>
       <div id="homeControls">
         <button id="start" disabled>抽選開始</button>
         <button id="toggleCountries" aria-expanded="false">国・地域を指定する</button>
@@ -1666,6 +1667,8 @@
       const independent = { 7: '淵下宮', 9: '層岩巨淵・地下鉱区', 34: '往日の海', 36: '古の聖山', 37: '空の神殿', 40: '霜月' };
       const regions = [...countries, ...Object.values(independent)];
       const regionOf = p => p.mapId === 2 ? p.country : independent[p.mapId];
+      const isPoisson = p => p.mapId === 2 && p.id === 50074;
+      const visibleOnSurface = p => !p.group || isPoisson(p);
       const poolFor = s => points.filter(p => !s.length || s.includes(regionOf(p)));
       const anchors = {
         "2": [
@@ -6611,7 +6614,7 @@
                   if (q.group?.group_id !== current.group.group_id || q.group?.floor_id !== current.group.floor_id)
                       continue;
               }
-              else if (q.group)
+              else if (!visibleOnSurface(q))
                   continue;
               const pos = xy(q.x, q.y);
               if (!bounds.contains(pos))
